@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Shiny: run dashboard",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "shiny",
+      "args": ["run", "--reload", "--launch-browser", "app.py"],
+      "justMyCode": true
+    }
+  ]
+}

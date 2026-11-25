@@ -1,0 +1,27 @@
+name: Validate data
+
+on:
+  push:
+    paths: ["data/**", "src/**", "scripts/**", "tests/**", "app.py", ".github/workflows/**"]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - name: Check the database for errors
+        run: python -m src.validate data/materials_database.xlsx
+      - name: Run tests
+        run: pytest -q
+      - name: Build SQLite database
+        run: python scripts/export_sqlite.py data/materials_database.xlsx materials.db
+      - uses: actions/upload-artifact@v4
+        with:
+          name: materials-sqlite
+          path: materials.db

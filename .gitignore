@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Generated databases
+*.db
+*.sqlite
+
+# Excel lock/temp files
+~$*.xlsx
+.~lock.*#
+
+# Editors / OS
+.DS_Store
+.Rhistory
+.Rproj.user/
