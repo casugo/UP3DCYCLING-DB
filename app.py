@@ -6,6 +6,7 @@ or from a terminal:   shiny run --reload app.py
 """
 from __future__ import annotations
 
+import functools
 import io
 from pathlib import Path
 
@@ -14,7 +15,7 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 from shiny import App, reactive, render, ui
-from shinywidgets import output_widget, render_plotly
+from plotly.offline import get_plotlyjs
 
 from src.data import completeness, load_database
 from src.schema import MATERIAL_NUMERIC, QUALITY_SCALES, SHEETS
@@ -33,6 +34,25 @@ TEXT, MUTED, GRID = "#191919", "#666666", "#e6e6e6"
 ENTITY_COLORS = {"Blend": PALETTE[0], "Material": PALETTE[1]}
 
 px.defaults.color_discrete_sequence = PALETTE
+
+PLOTLY_CONFIG = {"responsive": True, "displaylogo": False,
+                 "modeBarButtonsToRemove": ["lasso2d", "select2d"]}
+
+
+def output_widget(id: str):
+    """Placeholder for a Plotly chart (plain HTML output, no extra packages)."""
+    return ui.output_ui(id)
+
+
+def render_plotly(fn):
+    """Render a Plotly figure as HTML. plotly.js is embedded once in the page header,
+    so the app works offline and does not need the `shinywidgets` package."""
+    @functools.wraps(fn)
+    def wrapper():
+        fig = fn()
+        return ui.HTML(fig.to_html(full_html=False, include_plotlyjs=False,
+                                   config=PLOTLY_CONFIG, default_width="100%"))
+    return render.ui(wrapper)
 
 
 def style(fig: go.Figure, height: int = 380, legend: bool = True) -> go.Figure:
@@ -196,7 +216,7 @@ app_ui = ui.page_navbar(
     tab_overview, tab_materials, tab_compare, tab_print, tab_data, tab_about,
     title="3D Printing Materials DB",
     sidebar=sidebar,
-    header=ui.tags.style(CSS),
+    header=ui.TagList(ui.tags.style(CSS), ui.tags.script(ui.HTML(get_plotlyjs()))),
     fillable=False,
 )
 

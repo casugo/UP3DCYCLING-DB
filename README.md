@@ -8,7 +8,7 @@ as a **relational database**: every sheet is a table with a unique ID and sheets
 reference each other by ID. That makes the jump to SQLite / PostgreSQL trivial
 later (`scripts/export_sqlite.py` already does it).
 
-Built with [Shiny for Python](https://shiny.posit.co/py/) + Plotly, ready to run in
+Built with [Shiny for Python](https://shiny.posit.co/py/) + Plotly (no `shinywidgets`, to avoid Windows long-path install errors), ready to run in
 [Positron](https://positron.posit.co/).
 
 ---
